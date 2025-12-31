@@ -1,9 +1,152 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-  <title>Calculadora de Costos</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Costos - Cubitos Saborizados</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>App de costos</h1>
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <div class="header">
+            <h1>Calculadora de Costos - Cubitos Saborizados</h1>
+            <p class="subtitle">Gestión de costos por tanda (24 cubitos de 4×4×3 cm)</p>
+            <div class="margen-container">
+                <label for="margenGanancia">Margen de ganancia:</label>
+                <input
+                    type="number"
+                    id="margenGanancia"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    value="25"
+                    onchange="cambiarMargenGanancia(this.value)"
+                />
+                <span>% sobre el total</span>
+            </div>
+        </div>
+
+        <!-- Selector de Sabor -->
+        <div class="card">
+            <label class="section-label">Seleccionar Sabor:</label>
+            <div class="sabores-container" id="saboresContainer">
+                <!-- Los botones se generan dinámicamente con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Alerta de advertencia -->
+        <div id="alertaAdvertencia" class="alerta-warning" style="display: none;">
+            <div class="alerta-content">
+                <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <div>
+                    <p class="alerta-titulo">Advertencia: Cantidad excedida</p>
+                    <p class="alerta-texto">Algunos ingredientes tienen una cantidad usada mayor a la cantidad total comprada. Revisa las filas marcadas en rojo.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Ingredientes -->
+        <div class="card">
+            <div class="table-header">
+                <h2 id="tituloIngredientes">Ingredientes - Red Velvet</h2>
+                <div class="button-group">
+                    <button onclick="limpiarReceta()" class="btn btn-danger">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                        </svg>
+                        Limpiar
+                    </button>
+                    <button onclick="agregarIngrediente()" class="btn btn-success">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Agregar Ingrediente
+                    </button>
+                </div>
+            </div>
+
+            <div id="mensajeVacio" class="mensaje-vacio">
+                <p class="mensaje-principal">No hay ingredientes en esta receta.</p>
+                <p class="mensaje-secundario">Haz clic en "Agregar Ingrediente" para comenzar.</p>
+            </div>
+
+            <div id="tablaContainer" class="tabla-container" style="display: none;">
+                <table id="tablaIngredientes">
+                    <thead>
+                        <tr>
+                            <th>Ingrediente</th>
+                            <th>Marca</th>
+                            <th>Cant. Total</th>
+                            <th>Precio Total</th>
+                            <th>Precio/Unidad</th>
+                            <th>Cant. Usada</th>
+                            <th>Costo Usado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaBody">
+                        <!-- Las filas se generan dinámicamente con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resumen de Costos -->
+        <div class="resumen-card">
+            <h2 id="tituloResumen">Resumen de Costos - Red Velvet</h2>
+            
+            <!-- Costos de Tanda -->
+            <div class="resumen-seccion">
+                <h3 class="resumen-subtitulo">Por Tanda (24 cubitos)</h3>
+                <div class="resumen-grid-4">
+                    <div class="resumen-item">
+                        <p class="resumen-label">💰 Costo Total</p>
+                        <p class="resumen-valor" id="costoTotal">$0.00</p>
+                    </div>
+                    <div class="resumen-item resumen-destacado">
+                        <p class="resumen-label">💰 Precio Venta Tanda</p>
+                        <p class="resumen-valor" id="precioVentaTanda">$0.00</p>
+                    </div>
+                    <div class="resumen-item">
+                        <p class="resumen-label">Ganancia (25%)</p>
+                        <p class="resumen-valor" id="gananciaTotal">+$0.00</p>
+                    </div>
+                    <div class="resumen-item">
+                        <p class="resumen-label">💰 Ganancia Neta</p>
+                        <p class="resumen-valor" id="gananciaNeta">$0.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Costos por Cubito -->
+            <div class="resumen-seccion">
+                <h3 class="resumen-subtitulo">Por Cubito</h3>
+                <div class="resumen-grid-2">
+                    <div class="resumen-item">
+                        <p class="resumen-label">Costo Unitario</p>
+                        <p class="resumen-valor" id="costoPorCubito">$0.00</p>
+                    </div>
+                    <div class="resumen-item resumen-venta">
+                        <p class="resumen-label-venta">🏷️ Precio Venta (con 25% ganancia)</p>
+                        <p class="resumen-valor-venta" id="precioVentaCubito">$0.00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>💾 Los datos se guardan automáticamente para cada sabor</p>
+        </div>
+    </div>
+
+    <script src="javascript.js"></script>
 </body>
 </html>
