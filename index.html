@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calculadora de Costos - Cubitos Saborizados</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8B0000">
 </head>
 <body>
     <div id="app" class="min-h-screen">
@@ -141,10 +143,33 @@
             </div>
         </div>
 
+        <!-- Exportar/Importar Datos -->
+        <div class="card">
+            <h3>Exportar/Importar Datos</h3>
+            <div class="button-group">
+                <button id="btnExportar" class="btn btn-success">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7,10 12,15 17,10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Exportar Datos
+                </button>
+                <label for="inputImportar" class="btn btn-danger">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17,8 12,3 7,8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Importar Datos
+                </label>
+                <input type="file" id="inputImportar" accept=".json" style="display: none;">
+            </div>
+        </div>
+
         <!-- Footer -->
         <div class="footer">
             <p>💾 Los datos se guardan automáticamente para cada sabor</p>
-        </div>
     </div>
 
     <script src="javascript.js"></script>

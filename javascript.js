@@ -35,7 +35,17 @@ function guardarDatos() {
 
 // Inicializar eventos
 function inicializarEventos() {
-  // Se agregarán dinámicamente al renderizar
+  // Evento para exportar datos
+  const btnExportar = document.getElementById('btnExportar');
+  if (btnExportar) {
+    btnExportar.addEventListener('click', exportarDatos);
+  }
+
+  // Evento para importar datos
+  const inputImportar = document.getElementById('inputImportar');
+  if (inputImportar) {
+    inputImportar.addEventListener('change', importarDatos);
+  }
 }
 
 // Obtener ingredientes del sabor actual
@@ -308,6 +318,48 @@ function renderizarResumen() {
   }
 }
 
+// Función para exportar datos
+function exportarDatos() {
+  const datos = localStorage.getItem('recetasCubitos');
+  if (!datos) {
+    alert('No hay datos para exportar.');
+    return;
+  }
+
+  const blob = new Blob([datos], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'recetas_calculadora.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Función para importar datos
+function importarDatos(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const datos = JSON.parse(e.target.result);
+      // Validar que sea un objeto
+      if (typeof datos !== 'object' || datos === null) {
+        throw new Error('Formato de archivo inválido.');
+      }
+      localStorage.setItem('recetasCubitos', JSON.stringify(datos));
+      alert('Datos importados correctamente. La aplicación se recargará.');
+      location.reload();
+    } catch (error) {
+      alert('Error al importar datos: ' + error.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
 // Renderizar toda la aplicación
 function renderizarApp() {
   document.getElementById('tituloIngredientes').textContent = `Ingredientes - ${saborActual}`;
@@ -317,4 +369,10 @@ function renderizarApp() {
   renderizarAlerta();
   renderizarTablaIngredientes();
   renderizarResumen();
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register("service-worker.js")
+    .then(() => console.log("Service Worker registrado"))
+    .catch(err => console.error("Error:", err));
 }
